@@ -1,5 +1,5 @@
 "use client";
-import { ChangeEvent, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useMediaQuery, useDisclosure } from "@mantine/hooks";
 import {
@@ -31,7 +31,8 @@ const Page = () => {
     title: game.title,
   }));
   const victiniClause = ["bw", "bw2"].includes(slug);
-  const { natDex, regDex } = usePokedex(version);
+  const natDex = usePokedex.national();
+  const regDex = usePokedex.regional(version);
   const [opened, { open, close }] = useDisclosure(false);
   const [dexVersion, setDexVersion] = useState<dexVersion>("regional");
   const isMobile = useMediaQuery("(max-width: 768px)");
@@ -126,16 +127,18 @@ const Page = () => {
             ))}
           </>
         ) : (
-          <>
-            <Text fw="bold">{natDex.title}</Text>
-            <Pokedex
-              version={version}
-              dexKey={natDex.title}
-              entries={natDex.entries}
-              victiniClause={false}
-              animateSprite={animateSprite}
-            />
-          </>
+          natDex && (
+            <>
+              <Text fw="bold">{natDex.title}</Text>
+              <Pokedex
+                version={version}
+                dexKey={version}
+                entries={natDex.entries.slice(0, gameVersion[version].limit)}
+                victiniClause={false}
+                animateSprite={animateSprite}
+              />
+            </>
+          )
         )}
       </div>
     </Flex>
