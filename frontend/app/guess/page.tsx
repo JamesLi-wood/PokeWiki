@@ -1,7 +1,5 @@
 "use client";
 import { useState, useRef, useEffect } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { nationalPokedex } from "@/lib/getNationalPokedex";
 import {
   Checkbox,
   Button,
@@ -15,6 +13,7 @@ import {
 } from "@mantine/core";
 import { useCounter, useMediaQuery, useDisclosure } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
+import usePokedex from "@/hooks/usePokedex";
 import regions from "@/utils/regions";
 
 type GameState = "select" | "guess";
@@ -98,11 +97,7 @@ const Page = () => {
   };
 
   const Guessing = () => {
-    const { data: natDex } = useQuery({
-      queryKey: ["natDex"],
-      queryFn: () => nationalPokedex(),
-      staleTime: Infinity,
-    });
+    const natDex = usePokedex.national();
     const imageRefs = useRef<Record<string, HTMLImageElement | null>>({});
     const revealFnRef = useRef<(() => void) | null>(null);
 
@@ -253,7 +248,7 @@ const Page = () => {
         <Flex direction="column" p="2rem" gap="3rem">
           {guessingRegions.map((region) => (
             <div key={region.name}>
-              <Text className="capitalize" pb="0.5rem" fw="bold" ta="center">
+              <Text ta="center" tt="capitalize" fw="bold" pb="0.5rem">
                 {region.name}
               </Text>
               <Flex justify="center" wrap="wrap" gap="0.5rem">
