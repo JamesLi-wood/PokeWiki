@@ -1,17 +1,12 @@
 "use client";
-import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { Autocomplete, Text, Image, Card, Flex, Button } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
-import { nationalPokedex } from "@/lib/getNationalPokedex";
+import usePokedex from "@/hooks/usePokedex";
 import gameVersion from "@/utils/gameVersion";
 
 const Page = () => {
-  const { data: natDex } = useQuery({
-    queryKey: ["natDex"],
-    queryFn: () => nationalPokedex(),
-    staleTime: Infinity,
-  });
+  const natDex = usePokedex.national();
   const router = useRouter();
   const isMobile = useMediaQuery("(max-width: 768px)");
   const gameTitles = Object.entries(gameVersion).map(([key, game]) => ({
