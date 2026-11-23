@@ -8,6 +8,7 @@ import {
   Card,
   Image,
   TextInput,
+  Tooltip,
   Modal,
   RingProgress,
 } from "@mantine/core";
@@ -23,8 +24,13 @@ type GuessingRegions = {
   amount: number;
   selected: boolean;
 };
+type GuessingCardProps = {
+  name: string;
+  dataID: number;
+  reveal: (fn: () => void) => void;
+};
 type SidebarProps = {
-  revealPokemon: (fn: () => void) => void;
+  incrementCounter: (fn: () => void) => void;
 };
 
 const Page = () => {
@@ -99,39 +105,71 @@ const Page = () => {
   const Guessing = () => {
     const natDex = usePokedex.national();
     const imageRefs = useRef<Record<string, HTMLImageElement | null>>({});
-    const revealFnRef = useRef<(() => void) | null>(null);
+    const counterRef = useRef<(() => void) | null>(null);
+    const revealRef = useRef<Record<string, () => void>>({});
 
-    const reveal = (name: string) => {
-      const image = imageRefs.current[name];
-      if (image && !image.dataset.name) {
-        image.dataset.name = name;
-        image.src = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${image.dataset.id}.png`;
-        const card = image.parentElement;
-        if (card) card.classList.toggle("reveal");
-        revealFnRef.current?.();
-      }
+    const GuessingCard = ({ name, dataID, reveal }: GuessingCardProps) => {
+      const [revealed, setRevealed] = useState(false);
+
+      useEffect(() => {
+        reveal(() => {
+          setRevealed(true);
+        });
+      }, []);
+
+      const revealCard = (name: string) => {
+        const image = imageRefs.current[name];
+        if (image && !image.dataset.name) {
+          image.dataset.name = name;
+          image.src = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${image.dataset.id}.png`;
+          const card = image.parentElement;
+          if (card) card.classList.toggle("reveal");
+          setRevealed(true);
+          counterRef.current?.();
+        }
+      };
+
+      return (
+        <Tooltip.Floating label={name} disabled={!revealed}>
+          <Card
+            className="cursor-pointer border border-white"
+            padding="0.5rem"
+            bg="var(--secondary)"
+            onClick={() => revealCard(name)}
+          >
+            <Image
+              className="h-16 w-16 max-[768px]:h-12 max-[768px]:w-12"
+              src="pokeball.png"
+              data-id={dataID}
+              ref={(element) => {
+                imageRefs.current[name] = element;
+              }}
+            />
+          </Card>
+        </Tooltip.Floating>
+      );
     };
 
-    const Sidebar = ({ revealPokemon }: SidebarProps) => {
+    const Sidebar = ({ incrementCounter }: SidebarProps) => {
       const [opened, { open, close }] = useDisclosure(false);
       const [count, countHandler] = useCounter(0);
       const [revealed, revealHandler] = useCounter(0);
       const isMobile = useMediaQuery("(max-width: 768px)");
-      const length = guessingRegions.reduce(
+      const pkmnAmount = guessingRegions.reduce(
         (sum, region) => sum + region.amount,
         0,
       );
 
       useEffect(() => {
-        if (count == length) open();
+        if (count == pkmnAmount) open();
       }, [count]);
 
       useEffect(() => {
-        revealPokemon(() => {
+        incrementCounter(() => {
           countHandler.increment();
           revealHandler.increment();
         });
-      }, [revealPokemon]);
+      }, []);
 
       const findName = (e: React.ChangeEvent<HTMLInputElement>) => {
         const name = e.target.value.toLowerCase();
@@ -142,6 +180,7 @@ const Page = () => {
           const card = image.parentElement;
           if (card) card.classList.toggle("correct");
           countHandler.increment();
+          revealRef.current[name]?.();
           e.target.value = "";
         }
       };
@@ -156,10 +195,11 @@ const Page = () => {
             imgRef.src = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${imgRef.dataset.id}.png`;
             const card = imgRef.parentElement;
             if (card) card.classList.toggle("reveal");
+            revealRef.current[name]?.();
           }
         });
-        revealHandler.set(revealed + length - count);
-        countHandler.set(length);
+        revealHandler.set(revealed + pkmnAmount - count);
+        countHandler.set(pkmnAmount);
       };
 
       return (
@@ -173,23 +213,23 @@ const Page = () => {
           >
             <Flex direction="column" align="center">
               <Flex direction="row" justify="space-around" w="100%">
-                <Text>{`${length - revealed} Guessed`}</Text>
+                <Text>{`${pkmnAmount - revealed} Guessed`}</Text>
                 <Text>{`${revealed} Revealed`}</Text>
               </Flex>
               <RingProgress
                 label={
                   <Text ta="center">
-                    {Math.ceil(((length - revealed) / length) * 100)}%
+                    {Math.ceil(((pkmnAmount - revealed) / pkmnAmount) * 100)}%
                   </Text>
                 }
                 size={150}
                 sections={[
                   {
-                    value: (revealed / length) * 100,
+                    value: (revealed / pkmnAmount) * 100,
                     color: "red",
                   },
                   {
-                    value: ((length - revealed) / length) * 100,
+                    value: ((pkmnAmount - revealed) / pkmnAmount) * 100,
                     color: "green",
                   },
                 ]}
@@ -213,7 +253,7 @@ const Page = () => {
             m="1rem"
           >
             <TextInput
-              label={`${count} / ${length} revealed`}
+              label={`${count} / ${pkmnAmount} revealed`}
               placeholder="Enter name"
               onChange={findName}
               w="10rem"
@@ -241,8 +281,8 @@ const Page = () => {
     return (
       <Flex className="flex-row max-[768px]:flex-col-reverse">
         <Sidebar
-          revealPokemon={(fn) => {
-            revealFnRef.current = fn;
+          incrementCounter={(fn) => {
+            counterRef.current = fn;
           }}
         />
         <Flex direction="column" p="2rem" gap="3rem">
@@ -255,22 +295,14 @@ const Page = () => {
                 {Array.from({ length: region.amount }, (_, idx) => {
                   const name = natDex?.entries[region.startIdx + idx - 1].name;
                   return (
-                    <Card
+                    <GuessingCard
                       key={idx}
-                      className="cursor-pointer border border-white"
-                      padding="0.5rem"
-                      bg="var(--secondary)"
-                      onClick={() => reveal(name)}
-                    >
-                      <Image
-                        className="h-16 w-16 max-[768px]:h-12 max-[768px]:w-12"
-                        src="pokeball.png"
-                        data-id={region.startIdx + idx}
-                        ref={(element) => {
-                          imageRefs.current[name] = element;
-                        }}
-                      />
-                    </Card>
+                      name={name}
+                      dataID={region.startIdx + idx}
+                      reveal={(fn) => {
+                        revealRef.current[name] = fn;
+                      }}
+                    />
                   );
                 })}
               </Flex>
