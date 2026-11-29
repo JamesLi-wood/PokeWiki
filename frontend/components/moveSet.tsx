@@ -2,8 +2,6 @@ import { Card, Image, Text, Flex } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
 import useGetMove from "@/hooks/useGetMove";
 import LoadPkmnType from "./loadPkmnType";
-import { GiBroadsword, GiHeavyArrow } from "react-icons/gi";
-import { GoHorizontalRule } from "react-icons/go";
 import { PokemonData } from "@/types/pokemonData";
 
 type Props = {
@@ -12,13 +10,10 @@ type Props = {
 };
 
 const MoveSet = ({ moveSet, condition }: Props) => {
-  const { move, isLoading, error, isError } = useGetMove(
-    moveSet.move.name,
-    moveSet.move.url,
-  );
+  const { move, isLoading } = useGetMove(moveSet.move.name, moveSet.move.url);
   const isMobile = useMediaQuery("(max-width: 768px)");
 
-  if (isLoading || !move) return <div></div>;
+  if (isLoading || !move) return;
 
   return (
     <Card
@@ -27,13 +22,13 @@ const MoveSet = ({ moveSet, condition }: Props) => {
       orientation="vertical"
       bg="var(--secondary) url('/pokeball.png') no-repeat bottom left"
       maw="100%"
-      w="25rem"
+      w={isMobile ? "16rem" : "25rem"}
     >
-      <Flex direction="row" gap="1rem" align="center">
-        <Text size={isMobile ? "sm" : "md"} tt="capitalize" fw="bold" w="70%">
+      <Flex direction="row" justify="space-between" align="center" gap="1rem">
+        <Text size={isMobile ? "sm" : "md"} tt="capitalize" fw="bold" w="65%">
           {move.name}
         </Text>
-        <Flex direction="column" gap="0.5rem">
+        <Flex direction="column" align="end" gap="0.5rem">
           <LoadPkmnType type={move.type.name} isMobile={isMobile} />
           <Image
             src={`/${move.damage_class.name}.png`}
@@ -48,22 +43,24 @@ const MoveSet = ({ moveSet, condition }: Props) => {
         direction="row"
         justify="center"
         align="center"
-        gap="2.5rem"
+        gap="1.5rem"
         h="2.5rem"
       >
         {condition == "level-up" && (
-          <Text size="md">{`Lv ${moveSet.version_group_details[0].level_learned_at}`}</Text>
+          <Text
+            size={isMobile ? "sm" : "md"}
+          >{`Lv ${moveSet.version_group_details[0].level_learned_at}`}</Text>
         )}
         <Flex direction="row" align="center" gap="0.5rem">
-          <GiBroadsword />
-          <Text size="md">
-            {move.power == null ? <GoHorizontalRule /> : move.power}
+          <Text size={isMobile ? "xs" : "md"}>POWER:</Text>
+          <Text size={isMobile ? "xs" : "md"}>
+            {move.power == null ? "━" : move.power}
           </Text>
         </Flex>
         <Flex direction="row" align="center" gap="0.5rem">
-          <GiHeavyArrow />
-          <Text size="md">
-            {move.accuracy == null ? <GoHorizontalRule /> : move.accuracy}
+          <Text size={isMobile ? "xs" : "md"}>ACC:</Text>
+          <Text size={isMobile ? "xs" : "md"}>
+            {move.accuracy == null ? "━" : move.accuracy}
           </Text>
         </Flex>
       </Flex>
