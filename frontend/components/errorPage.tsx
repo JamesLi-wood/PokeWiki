@@ -1,14 +1,18 @@
-import { Image } from "@mantine/core";
+import { Image, Flex, Text } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
 
 const ErrorPage = ({ title }: { title: string }) => {
   const isMobile = useMediaQuery("(max-width: 768px)");
 
   return (
-    <div
-      className={`${isMobile ? "text-md" : "text-xl"} flex flex-col gap-4 justify-center items-center h-full`}
+    <Flex
+      direction="column"
+      justify="center"
+      align="center"
+      gap="1rem"
+      h="100%"
     >
-      <div>Uh oh! An error has occured.</div>
+      <Text size={isMobile ? "md" : "xl"}>Uh oh! An error has occured.</Text>
       <Image
         src="/sleeping-pikachu.png"
         alt="sleeping pikachu"
@@ -16,8 +20,8 @@ const ErrorPage = ({ title }: { title: string }) => {
         h="auto"
         fit="contain"
       />
-      <div>{title}</div>
-    </div>
+      <Text size={isMobile ? "md" : "xl"}>{title}</Text>
+    </Flex>
   );
 };
 
