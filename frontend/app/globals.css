@@ -6,11 +6,12 @@ body,
   height: 100%;
   margin: 0;
   padding: 0;
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-asap), sans-serif;
   background-color: var(--primary);
   color: white;
 }
 
+/* Guessing Card Border */
 .reveal {
   border-color: red;
 }
@@ -114,6 +115,7 @@ body,
     "area5 area6 area7";
 }
 
+/* Type Effectiveness */
 .multiplier[data-multiplier="0.25"] {
   background-color: rgb(150, 0, 0);
 }
