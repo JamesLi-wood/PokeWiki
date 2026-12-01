@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Asap } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import ReactQueryProvider from "@/providers/reactQueryProvider";
 import Header from "@/components/header";
 import Footer from "@/components/footer";
@@ -29,6 +30,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${lato.variable} h-full antialiased`}>
       <body className="flex flex-col gap-4">
+        <Analytics />
         <ReactQueryProvider>
           <MantineProvider>
             <Header />
